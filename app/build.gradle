@@ -48,4 +48,10 @@ dependencies {
     implementation 'com.google.android.material:material:1.10.0'
     implementation 'me.dm7.barcodescanner:zxing:1.9.8'
     googleImplementation 'com.android.billingclient:billing:8.0.0'
+    // text recognition in the scanner (ML Kit is proprietary, so only in the Google build)
+    googleImplementation 'androidx.camera:camera-camera2:1.4.2'
+    googleImplementation 'androidx.camera:camera-lifecycle:1.4.2'
+    googleImplementation 'androidx.camera:camera-view:1.4.2'
+    googleImplementation 'androidx.camera:camera-mlkit-vision:1.4.2'
+    googleImplementation 'com.google.mlkit:text-recognition:16.0.1'
 }

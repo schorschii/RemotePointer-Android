@@ -52,6 +52,9 @@
     <string name="send">Send</string>
     <string name="mouse">Mouse</string>
     <string name="send_return">Send Return</string>
+    <string name="scan_mode_code">Code</string>
+    <string name="scan_mode_text">Text</string>
+    <string name="scan_hint_text">Tap a recognized text to send it.</string>
     <string name="next_scan">Continue</string>
     <string name="help">Help</string>
     <string name="features">Features</string>

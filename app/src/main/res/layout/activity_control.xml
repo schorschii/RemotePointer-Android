@@ -38,19 +38,66 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
+            <!-- text recognition: the camera preview is inserted below the overlay at runtime (Google build only) -->
+            <FrameLayout
+                android:id="@+id/frameLayoutTextScanner"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone">
+
+                <systems.sieber.remotespotlight.TextOverlayView
+                    android:id="@+id/textOverlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top"
+                    android:layout_margin="16dp"
+                    android:padding="10dp"
+                    android:gravity="center"
+                    android:background="@drawable/background_scan_hint"
+                    android:textColor="#FFFFFF"
+                    android:text="@string/scan_hint_text" />
+            </FrameLayout>
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|center"
+                android:gravity="center_vertical"
                 android:background="#66ffffff">
 
                 <CheckBox
                     android:id="@+id/checkBoxControlScannerReturn"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:layout_margin="15dp"
                     android:checked="true"
                     android:text="@string/send_return" />
+
+                <!-- scan mode: barcode/QR code or text recognition -->
+                <RadioGroup
+                    android:id="@+id/radioGroupScanMode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="15dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+                    <RadioButton
+                        android:id="@+id/radioButtonScanModeCode"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/scan_mode_code" />
+                    <RadioButton
+                        android:id="@+id/radioButtonScanModeText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/scan_mode_text" />
+                </RadioGroup>
             </LinearLayout>
         </androidx.coordinatorlayout.widget.CoordinatorLayout>
 

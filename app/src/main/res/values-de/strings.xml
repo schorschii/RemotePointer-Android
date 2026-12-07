@@ -44,6 +44,9 @@
     <string name="send">Senden</string>
     <string name="mouse">Maus</string>
     <string name="send_return">Enter senden</string>
+    <string name="scan_mode_code">Code</string>
+    <string name="scan_mode_text">Text</string>
+    <string name="scan_hint_text">Tippen Sie auf einen erkannten Text, um ihn zu senden.</string>
     <string name="next_scan">Weiter</string>
     <string name="help">Hilfe</string>
     <string name="features">Funktionen</string>

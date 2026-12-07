@@ -35,6 +35,10 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.RadioGroup;
+
+import androidx.annotation.NonNull;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.zxing.Result;
@@ -300,21 +304,21 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
                 findViewById(R.id.linearLayoutControlDefaults).setVisibility(View.VISIBLE);
                 findViewById(R.id.linearLayoutControlKeyboard).setVisibility(View.GONE);
                 findViewById(R.id.constraintLayoutControlScanner).setVisibility(View.GONE);
-                if(mScannerView != null) mScannerView.stopCamera();
+                stopScanner();
                 hideKeyboard( (EditText)findViewById(R.id.editTextControlKeyboardText) );
                 break;
             case R.id.action_open_keyboard:
                 findViewById(R.id.linearLayoutControlDefaults).setVisibility(View.GONE);
                 findViewById(R.id.linearLayoutControlKeyboard).setVisibility(View.VISIBLE);
                 findViewById(R.id.constraintLayoutControlScanner).setVisibility(View.GONE);
-                if(mScannerView != null) mScannerView.stopCamera();
+                stopScanner();
                 showKeyboard();
                 break;
             case R.id.action_start_scanner:
-                setupCamera();
                 findViewById(R.id.linearLayoutControlDefaults).setVisibility(View.GONE);
                 findViewById(R.id.linearLayoutControlKeyboard).setVisibility(View.GONE);
                 findViewById(R.id.constraintLayoutControlScanner).setVisibility(View.VISIBLE);
+                setupCamera();
                 hideKeyboard( (EditText)findViewById(R.id.editTextControlKeyboardText) );
                 break;
             case R.id.action_sync_clipboard:
@@ -413,8 +417,9 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
     @Override
     public void onResume() {
         super.onResume();
+        // the text recognition camera is bound to the activity lifecycle and resumes automatically
         if(findViewById(R.id.constraintLayoutControlScanner).getVisibility() == View.VISIBLE
-                && mScannerView != null) {
+                && mScannerView != null && mScanMode == SCAN_MODE_CODE) {
             mScannerView.startCamera();
         }
         if(findViewById(R.id.linearLayoutControlKeyboard).getVisibility() == View.VISIBLE
@@ -453,10 +458,19 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
     }
 
     @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if(mTextScanner != null) mTextScanner.close();
+    }
+
+    @Override
     public void handleResult(Result rawResult) {
+        sendScanned(rawResult.getText());
+    }
+
+    private void sendScanned(String code) {
         vibrate();
         if(fc != null && fc.unlockedScanner) {
-            String code = rawResult.getText();
             if(mTcpClient != null) {
                 mTcpClient.sendMessage("TEXT|"+code);
                 if(((CheckBox) findViewById(R.id.checkBoxControlScannerReturn)).isChecked())
@@ -473,7 +487,7 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
                 .setMessage( text )
                 .setPositiveButton(getResources().getString(R.string.next_scan), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int whichButton) {
-                        mScannerView.resumeCameraPreview(me);
+                        if(mScanMode == SCAN_MODE_CODE) mScannerView.resumeCameraPreview(me);
                     }})
                 //.setNegativeButton(getResources().getString(R.string.abort), null)
                 .show();
@@ -594,20 +608,87 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
     }
 
     private final static int CAMERA_PERMISSION = 1;
+    private final static String SCAN_MODE_SETTING = "scan-mode";
+    private final static int SCAN_MODE_CODE = 0;
+    private final static int SCAN_MODE_TEXT = 1;
     private ZXingScannerView mScannerView;
+    private TextScanner mTextScanner;
+    private int mScanMode = SCAN_MODE_CODE;
     private void setupCamera() {
-        // init scanner
-        mScannerView = findViewById(R.id.scannerView);
-        mScannerView.setFlash(false);
-        mScannerView.setAutoFocus(true);
-        mScannerView.setAspectTolerance(0.5f);
-        mScannerView.setResultHandler(this);
-        mScannerView.startCamera();
+        if(mScannerView == null) {
+            // init barcode scanner
+            mScannerView = findViewById(R.id.scannerView);
+            mScannerView.setFlash(false);
+            mScannerView.setAutoFocus(true);
+            mScannerView.setAspectTolerance(0.5f);
+
+            // init text recognition (only available in the Google build)
+            if(TextScanner.isAvailable()) {
+                TextOverlayView overlay = findViewById(R.id.textOverlay);
+                overlay.setOnTextSelectedListener(new TextOverlayView.OnTextSelectedListener() {
+                    @Override
+                    public void onTextSelected(String text) {
+                        sendScanned(text);
+                    }
+                });
+                mTextScanner = new TextScanner(this, (FrameLayout) findViewById(R.id.frameLayoutTextScanner), overlay);
+                mScanMode = mSettings.getInt(SCAN_MODE_SETTING, SCAN_MODE_CODE) == SCAN_MODE_TEXT ? SCAN_MODE_TEXT : SCAN_MODE_CODE;
+                RadioGroup radioGroup = findViewById(R.id.radioGroupScanMode);
+                radioGroup.check(mScanMode == SCAN_MODE_TEXT ? R.id.radioButtonScanModeText : R.id.radioButtonScanModeCode);
+                radioGroup.setVisibility(View.VISIBLE);
+                radioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(RadioGroup group, int checkedId) {
+                        int mode = checkedId == R.id.radioButtonScanModeText ? SCAN_MODE_TEXT : SCAN_MODE_CODE;
+                        if(mode == mScanMode) return;
+                        mScanMode = mode;
+                        mSettings.edit().putInt(SCAN_MODE_SETTING, mode).apply();
+                        applyScanMode();
+                    }
+                });
+            }
+        }
 
         // check camera permission
-        if(ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+        if(hasCameraPermission()) {
+            applyScanMode();
+        } else {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION);
         }
+    }
+
+    private boolean hasCameraPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if(requestCode == CAMERA_PERMISSION && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                && findViewById(R.id.constraintLayoutControlScanner).getVisibility() == View.VISIBLE) {
+            applyScanMode();
+        }
+    }
+
+    /** switches between the barcode scanner (old camera API) and the text recognition (CameraX) - only one can use the camera */
+    private void applyScanMode() {
+        if(mScanMode == SCAN_MODE_TEXT && mTextScanner != null) {
+            mScannerView.stopCamera();
+            mScannerView.setVisibility(View.GONE);
+            findViewById(R.id.frameLayoutTextScanner).setVisibility(View.VISIBLE);
+            mTextScanner.start();
+        } else {
+            if(mTextScanner != null) mTextScanner.stop();
+            findViewById(R.id.frameLayoutTextScanner).setVisibility(View.GONE);
+            mScannerView.setVisibility(View.VISIBLE);
+            mScannerView.setResultHandler(this);
+            mScannerView.startCamera();
+        }
+    }
+
+    private void stopScanner() {
+        if(mScannerView != null) mScannerView.stopCamera();
+        if(mTextScanner != null) mTextScanner.stop();
     }
 
     public enum messageType {
