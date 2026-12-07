@@ -1,5 +1,6 @@
 # RemotePointer-Android (Client/App)
 [![Play Store](.github/playstore-badge.svg)](https://play.google.com/store/apps/details?id=systems.sieber.remotespotlight)
+[![F-Droid](.github/fdroid-badge.svg)](https://f-droid.org/packages/systems.sieber.remotespotlight)
 [![APK Download](.github/apk-badge.svg)](https://github.com/schorschii/RemotePointer-Android/releases)
 
 Client application for the [RemotePointer Server](https://github.com/schorschii/RemotePointer-Server).
