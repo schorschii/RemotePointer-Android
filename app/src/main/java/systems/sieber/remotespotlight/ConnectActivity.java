@@ -10,6 +10,8 @@ import android.content.SharedPreferences;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.StrictMode;
+import android.text.Editable;
+import android.text.TextWatcher;
 import com.google.android.material.navigation.NavigationView;
 
 import androidx.annotation.NonNull;
@@ -50,6 +52,7 @@ public class ConnectActivity extends AppCompatActivity implements NavigationView
     private static final int broadcastPort   = 4445;
     private static final int controlPort     = 4444;
     private static final int REQUEST_CONTROL = 1;
+    private static final String AUTH_CODE_PREFIX = "authCode_";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -203,13 +206,18 @@ public class ConnectActivity extends AppCompatActivity implements NavigationView
         }
     }
 
+    private String getAuthCode(String address) {
+        SharedPreferences settings = getSharedPreferences(PREFS_NAME, 0);
+        // fall back to the legacy global code saved by older app versions
+        return settings.getString(AUTH_CODE_PREFIX + address.trim(), settings.getString("authCode", ""));
+    }
+
     private void dialogAuthCode(final String address, final int port) {
         final Dialog ad = new Dialog(this);
         ad.requestWindowFeature(Window.FEATURE_NO_TITLE);
         ad.setContentView(R.layout.dialog_authcode);
 
-        SharedPreferences settings = getSharedPreferences(PREFS_NAME, 0);
-        ((EditText)ad.findViewById(R.id.editTextAuthCode)).setText(settings.getString("authCode",""));
+        ((EditText)ad.findViewById(R.id.editTextAuthCode)).setText(getAuthCode(address));
         ((EditText)ad.findViewById(R.id.editTextAuthCode)).selectAll();
 
         ad.findViewById(R.id.buttonConnectionOK).setOnClickListener(new View.OnClickListener() {
@@ -224,7 +232,7 @@ public class ConnectActivity extends AppCompatActivity implements NavigationView
                 SharedPreferences.Editor editor = settings_w.edit();
                 editor.putString("address", address);
                 editor.putInt("port", port);
-                editor.putString("authCode", authCode);
+                editor.putString(AUTH_CODE_PREFIX + address.trim(), authCode);
                 editor.apply();
             }
         });
@@ -248,8 +256,18 @@ public class ConnectActivity extends AppCompatActivity implements NavigationView
         SharedPreferences settings = getSharedPreferences(PREFS_NAME, 0);
         ((EditText)ad.findViewById(R.id.editTextAddress)).setText(settings.getString("address",""));
         ((EditText)ad.findViewById(R.id.editTextPort)).setText(Integer.toString(settings.getInt("port",controlPort)));
-        ((EditText)ad.findViewById(R.id.editTextAuthCode)).setText(settings.getString("authCode",""));
+        ((EditText)ad.findViewById(R.id.editTextAuthCode)).setText(getAuthCode(settings.getString("address","")));
         ((EditText)ad.findViewById(R.id.editTextAddress)).selectAll();
+        ((EditText)ad.findViewById(R.id.editTextAddress)).addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override
+            public void afterTextChanged(Editable s) {
+                ((EditText)ad.findViewById(R.id.editTextAuthCode)).setText(getAuthCode(s.toString()));
+            }
+        });
 
         ad.findViewById(R.id.buttonConnectionOK).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -265,7 +283,7 @@ public class ConnectActivity extends AppCompatActivity implements NavigationView
                 SharedPreferences.Editor editor = settings_w.edit();
                 editor.putString("address", address);
                 editor.putInt("port", port);
-                editor.putString("authCode", authCode);
+                editor.putString(AUTH_CODE_PREFIX + address.trim(), authCode);
                 editor.apply();
             }
         });
