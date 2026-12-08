@@ -199,10 +199,10 @@ public class ConnectActivity extends AppCompatActivity implements NavigationView
         listViewServer.setAdapter(new ControlComputerAdapter(this, cc));
         if(!cc.isEmpty()) {
             findViewById(R.id.listViewServer).setVisibility(View.VISIBLE);
-            findViewById(R.id.textViewConnectInfo).setVisibility(View.INVISIBLE);
+            findViewById(R.id.linearLayoutSearching).setVisibility(View.INVISIBLE);
         } else {
             findViewById(R.id.listViewServer).setVisibility(View.INVISIBLE);
-            findViewById(R.id.textViewConnectInfo).setVisibility(View.VISIBLE);
+            findViewById(R.id.linearLayoutSearching).setVisibility(View.VISIBLE);
         }
     }
 

@@ -10,6 +10,7 @@
     <string name="version">v%1$s</string>
     <string name="website">Website</string>
     <string name="email">E-Mail</string>
+    <string name="searching_computers">Searching for computers…</string>
     <string name="add_computer">Please download the RemotePointer App %1$s from https://sieber.systems/s/rp and start it on your computer. Ensure that the computer and this android device are connected to the same WiFi network.</string>
     <string name="port">Port</string>
     <string name="default_port" translatable="false">4444</string>

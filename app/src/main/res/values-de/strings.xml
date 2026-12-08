@@ -8,6 +8,7 @@
     <string name="ip_address">IP-Adresse</string>
     <string name="ok">OK</string>
     <string name="cancel">Abbruch</string>
+    <string name="searching_computers">Suche nach Computern…</string>
     <string name="add_computer">Bitte laden Sie sich die RemotePointer-Anwendung %1$s von https://sieber.systems/s/rp auf Ihren Computer und starten Sie sie. Stellen Sie sicher, dass der Computer und dieses Android-Gerät sich im selben WLAN-Netzwerk befinden.</string>
     <string name="manual_connection">Manuelle Verbindung</string>
     <string name="mouse_click_left">Mouse Click Left</string>
