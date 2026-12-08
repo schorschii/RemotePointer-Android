@@ -63,7 +63,7 @@ public class ConnectActivity extends AppCompatActivity implements NavigationView
 
         // init welcome text with app version
         TextView textViewConnectInfo = findViewById(R.id.textViewConnectInfo);
-        textViewConnectInfo.setText(String.format(getResources().getString(R.string.add_computer), getResources().getString(R.string.desktopapp_ver)));
+        textViewConnectInfo.setText(String.format(getResources().getString(R.string.add_computer), getResources().getString(R.string.desktopapp_ver), getResources().getString(R.string.desktopapp_url)));
 
         // init Drawer
         DrawerLayout drawer = findViewById(R.id.drawerLayoutMain);

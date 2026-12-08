@@ -58,6 +58,13 @@ public class BaseHelpActivity extends AppCompatActivity {
         startActivity(Intent.createChooser(emailIntent, "Feedback"));
     }
 
+    public void onClickDownloadLink(View v) {
+        Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getResources().getString(R.string.desktopapp_url)));
+        try {
+            startActivity(browserIntent);
+        } catch(ActivityNotFoundException ignored) { }
+    }
+
     public void onClickWebLink(View v) {
         Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getResources().getString(R.string.website_url)));
         startActivity(browserIntent);

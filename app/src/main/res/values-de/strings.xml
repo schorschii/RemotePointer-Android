@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">RemotePointer</string>
     <string name="version">v%1$s</string>
+    <string name="desktop_app">Desktop-App</string>
     <string name="website">Website</string>
     <string name="email">E-Mail</string>
     <string name="port">Port</string>
@@ -9,7 +10,7 @@
     <string name="ok">OK</string>
     <string name="cancel">Abbruch</string>
     <string name="searching_computers">Suche nach Computern…</string>
-    <string name="add_computer">Bitte laden Sie sich die RemotePointer-Anwendung %1$s von https://sieber.systems/s/rp auf Ihren Computer und starten Sie sie. Stellen Sie sicher, dass der Computer und dieses Android-Gerät sich im selben WLAN-Netzwerk befinden.</string>
+    <string name="add_computer">Bitte laden Sie sich die RemotePointer-Anwendung %1$s von %2$s auf Ihren Computer und starten Sie sie. Stellen Sie sicher, dass der Computer und dieses Android-Gerät sich im selben WLAN-Netzwerk befinden.</string>
     <string name="manual_connection">Manuelle Verbindung</string>
     <string name="mouse_click_left">Mouse Click Left</string>
     <string name="mouse_click_right">Mouse Click Right</string>

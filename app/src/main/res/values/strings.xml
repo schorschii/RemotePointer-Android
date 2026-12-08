@@ -5,13 +5,15 @@
     <string name="repo_url" translatable="false">https://github.com/schorschii/RemotePointer-Android</string>
     <string name="email_address" translatable="false">support@georg-sieber.de</string>
     <string name="unlock_api" translatable="false">"https://apps.sieber.systems/activate"</string>
+    <string name="desktopapp_url" translatable="false">https://sieber.systems/s/rp</string>
 
     <string name="app_name">RemotePointer</string>
     <string name="version">v%1$s</string>
+    <string name="desktop_app">Desktop App</string>
     <string name="website">Website</string>
     <string name="email">E-Mail</string>
     <string name="searching_computers">Searching for computers…</string>
-    <string name="add_computer">Please download the RemotePointer App %1$s from https://sieber.systems/s/rp and start it on your computer. Ensure that the computer and this android device are connected to the same WiFi network.</string>
+    <string name="add_computer">Please download the RemotePointer App %1$s from %2$s and start it on your computer. Ensure that the computer and this android device are connected to the same WiFi network.</string>
     <string name="port">Port</string>
     <string name="default_port" translatable="false">4444</string>
     <string name="default_address" translatable="false">10.0.1.1</string>
