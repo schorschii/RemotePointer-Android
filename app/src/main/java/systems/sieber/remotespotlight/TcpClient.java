@@ -9,6 +9,9 @@ import java.io.PrintWriter;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.SocketException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 class TcpClient {
 
@@ -25,6 +28,10 @@ class TcpClient {
     private boolean mRun = false;
     private PrintWriter mBufferOut;
     private BufferedReader mBufferIn;
+
+    // single worker thread so that messages are sent in the order they were queued
+    // (important e.g. for MDOWN -> M|x|y -> MUP sequences when dragging)
+    private final ExecutorService mSendExecutor = Executors.newSingleThreadExecutor();
 
 
     TcpClient(String _address, int _port, OnMessageReceived receivedListener, OnConnectionClosed closedListener, OnConnectionFailed failedListener) {
@@ -46,12 +53,16 @@ class TcpClient {
                 }
             }
         };
-        Thread thread = new Thread(runnable);
-        thread.start();
+        try {
+            mSendExecutor.execute(runnable);
+        } catch(RejectedExecutionException ignored) {
+            // client already stopped
+        }
     }
 
     void stopClient() {
         mRun = false;
+        mSendExecutor.shutdown();
 
         if(mBufferOut != null) {
             mBufferOut.flush();

@@ -17,6 +17,8 @@ import android.hardware.SensorManager;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.StrictMode;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -195,44 +197,79 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
             }
         });
         (findViewById(R.id.buttonTouchpad)).setOnTouchListener(new View.OnTouchListener() {
-            @SuppressWarnings("FieldCanBeLocal")
-            private final int maxPixelMovementForMouseClick = 5;
-            private int _xDelta;
-            private int _yDelta;
-            private int _xDown;
-            private int _yDown;
-            long startTime;
-            boolean sendMouse = false;
+            // behaves like a physical touchpad:
+            // - tap = left click (sent delayed, so that a following touch can turn it into a drag)
+            // - tap + touch again and move = drag (left button held until finger is lifted)
+            // - double tap = double click
+            private final int MAX_TAP_MOVEMENT_PX = 15;
+            private final long MAX_TAP_DURATION_MS = 250;
+            private final long DOUBLE_TAP_TIMEOUT_MS = 250;
+            private final Handler handler = new Handler(Looper.getMainLooper());
+            private final Runnable pendingClick = new Runnable() {
+                @Override
+                public void run() {
+                    clickPending = false;
+                    if(mTcpClient != null) mTcpClient.sendMessage("MLEFT");
+                }
+            };
+            private int lastX;
+            private int lastY;
+            private int downX;
+            private int downY;
+            private long downTime;
+            private boolean tracking = false;
+            private boolean clickPending = false;
+            private boolean dragging = false;
+            private boolean movedBeyondTap = false;
             @Override
             public boolean onTouch(View view, MotionEvent event) {
                 final int X = (int) event.getRawX();
                 final int Y = (int) event.getRawY();
-                switch(event.getAction() & MotionEvent.ACTION_MASK) {
+                switch(event.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
-                        startTime = System.currentTimeMillis();
-                        _xDelta = X;
-                        _yDelta = Y;
-                        _xDown = X;
-                        _yDown = Y;
-                        sendMouse = true;
+                        downTime = System.currentTimeMillis();
+                        lastX = X;
+                        lastY = Y;
+                        downX = X;
+                        downY = Y;
+                        tracking = true;
+                        movedBeyondTap = false;
+                        if(clickPending) {
+                            // second touch shortly after a tap -> press and hold the left button
+                            handler.removeCallbacks(pendingClick);
+                            clickPending = false;
+                            dragging = true;
+                            if(mTcpClient != null) mTcpClient.sendMessage("MDOWN");
+                        }
                         break;
                     case MotionEvent.ACTION_UP:
-                        sendMouse = false;
-                        long difference = System.currentTimeMillis() - startTime;
-                        if(difference < 400
-                                && Math.abs(Math.abs(_xDown) - Math.abs(X)) < maxPixelMovementForMouseClick
-                                && Math.abs(Math.abs(_yDown) - Math.abs(Y)) < maxPixelMovementForMouseClick) {
-                            if(mTcpClient != null) mTcpClient.sendMessage("MLEFT");
+                    case MotionEvent.ACTION_CANCEL:
+                        tracking = false;
+                        final boolean isTap = !movedBeyondTap
+                                && System.currentTimeMillis() - downTime < MAX_TAP_DURATION_MS
+                                && event.getActionMasked() == MotionEvent.ACTION_UP;
+                        if(dragging) {
+                            dragging = false;
+                            if(mTcpClient != null) {
+                                mTcpClient.sendMessage("MUP");
+                                // second tap without movement -> complete the double click
+                                if(isTap) mTcpClient.sendMessage("MLEFT");
+                            }
+                        } else if(isTap) {
+                            clickPending = true;
+                            handler.postDelayed(pendingClick, DOUBLE_TAP_TIMEOUT_MS);
                         }
                         break;
                     case MotionEvent.ACTION_POINTER_DOWN:
                     case MotionEvent.ACTION_POINTER_UP:
                         break;
                     case MotionEvent.ACTION_MOVE:
-                        if(sendMouse && mTcpClient != null && X - _xDelta != 0 && Y - _yDelta != 0)
-                            mTcpClient.sendMessage("M"+"|"+Integer.toString(X - _xDelta)+"|"+Integer.toString(Y - _yDelta));
-                        _xDelta = X;
-                        _yDelta = Y;
+                        if(Math.abs(downX - X) > MAX_TAP_MOVEMENT_PX || Math.abs(downY - Y) > MAX_TAP_MOVEMENT_PX)
+                            movedBeyondTap = true;
+                        if(tracking && mTcpClient != null && (X - lastX != 0 || Y - lastY != 0))
+                            mTcpClient.sendMessage("M"+"|"+(X - lastX)+"|"+(Y - lastY));
+                        lastX = X;
+                        lastY = Y;
                         break;
                 }
                 return true;
