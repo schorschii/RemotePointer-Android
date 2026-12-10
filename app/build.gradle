@@ -13,8 +13,9 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            minifyEnabled false // enabled for google flavor only, see androidComponents below
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             applicationVariants.all { variant ->
                 variant.outputs.all { output ->
                     output.outputFileName = 'remotepointer.apk'
@@ -39,6 +40,16 @@ android {
         }
     }
     namespace 'systems.sieber.remotespotlight'
+}
+
+androidComponents {
+    // code shrinking/obfuscation (R8) only for the Google Play release build
+    beforeVariants(selector().withBuildType('release')) { variantBuilder ->
+        if(variantBuilder.flavorName == 'google') {
+            variantBuilder.minifyEnabled = true
+            variantBuilder.shrinkResources = true
+        }
+    }
 }
 
 dependencies {
