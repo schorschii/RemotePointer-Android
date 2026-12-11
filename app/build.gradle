@@ -6,8 +6,8 @@ android {
         minSdk 21 // for Play billing library >= 7.0.0, otherwise 15
         targetSdk 37
         compileSdk 37
-        versionCode 26
-        versionName "3.3.1"
+        versionCode 27
+        versionName "3.3.2"
         multiDexEnabled true
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
