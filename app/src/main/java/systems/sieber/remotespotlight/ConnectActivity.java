@@ -141,14 +141,12 @@ public class ConnectActivity extends AppCompatActivity implements NavigationView
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
         DrawerLayout drawer = findViewById(R.id.drawerLayoutMain);
         drawer.closeDrawer(GravityCompat.START);
-        switch(item.getItemId()) {
-            case R.id.nav_manual_conn:
-                dialogIP();
-                break;
-            case R.id.nav_information:
-                Intent helpIntent = new Intent(me, HelpActivity.class);
-                startActivity(helpIntent);
-                break;
+        int id = item.getItemId();
+        if(id == R.id.nav_manual_conn) {
+            dialogIP();
+        } else if(id == R.id.nav_information) {
+            Intent helpIntent = new Intent(me, HelpActivity.class);
+            startActivity(helpIntent);
         }
         return true;
     }

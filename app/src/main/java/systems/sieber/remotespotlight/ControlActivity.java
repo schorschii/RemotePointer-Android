@@ -336,39 +336,36 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch(item.getItemId()) {
-            case R.id.action_show_mouse:
-                findViewById(R.id.linearLayoutControlDefaults).setVisibility(View.VISIBLE);
-                findViewById(R.id.linearLayoutControlKeyboard).setVisibility(View.GONE);
-                findViewById(R.id.constraintLayoutControlScanner).setVisibility(View.GONE);
-                stopScanner();
-                hideKeyboard( (EditText)findViewById(R.id.editTextControlKeyboardText) );
-                break;
-            case R.id.action_open_keyboard:
-                findViewById(R.id.linearLayoutControlDefaults).setVisibility(View.GONE);
-                findViewById(R.id.linearLayoutControlKeyboard).setVisibility(View.VISIBLE);
-                findViewById(R.id.constraintLayoutControlScanner).setVisibility(View.GONE);
-                stopScanner();
-                showKeyboard();
-                break;
-            case R.id.action_start_scanner:
-                findViewById(R.id.linearLayoutControlDefaults).setVisibility(View.GONE);
-                findViewById(R.id.linearLayoutControlKeyboard).setVisibility(View.GONE);
-                findViewById(R.id.constraintLayoutControlScanner).setVisibility(View.VISIBLE);
-                setupCamera();
-                hideKeyboard( (EditText)findViewById(R.id.editTextControlKeyboardText) );
-                break;
-            case R.id.action_sync_clipboard:
-                item.setChecked(!item.isChecked());
-                mSyncClipboard = item.isChecked();
-                SharedPreferences.Editor edit = mSettings.edit();
-                edit.putBoolean("sync-clipboard", mSyncClipboard);
-                edit.apply();
-                break;
-            case android.R.id.home:
+        int id = item.getItemId();
+        if(id == R.id.action_show_mouse) {
+            findViewById(R.id.linearLayoutControlDefaults).setVisibility(View.VISIBLE);
+            findViewById(R.id.linearLayoutControlKeyboard).setVisibility(View.GONE);
+            findViewById(R.id.constraintLayoutControlScanner).setVisibility(View.GONE);
+            stopScanner();
+            hideKeyboard( (EditText)findViewById(R.id.editTextControlKeyboardText) );
+        } else if(id == R.id.action_open_keyboard) {
+            findViewById(R.id.linearLayoutControlDefaults).setVisibility(View.GONE);
+            findViewById(R.id.linearLayoutControlKeyboard).setVisibility(View.VISIBLE);
+            findViewById(R.id.constraintLayoutControlScanner).setVisibility(View.GONE);
+            stopScanner();
+            showKeyboard();
+        } else if(id == R.id.action_start_scanner) {
+            findViewById(R.id.linearLayoutControlDefaults).setVisibility(View.GONE);
+            findViewById(R.id.linearLayoutControlKeyboard).setVisibility(View.GONE);
+            findViewById(R.id.constraintLayoutControlScanner).setVisibility(View.VISIBLE);
+            setupCamera();
+            hideKeyboard( (EditText)findViewById(R.id.editTextControlKeyboardText) );
+        } else if(id == R.id.action_sync_clipboard) {
+            item.setChecked(!item.isChecked());
+            mSyncClipboard = item.isChecked();
+            SharedPreferences.Editor edit = mSettings.edit();
+            edit.putBoolean("sync-clipboard", mSyncClipboard);
+            edit.apply();
+        } else {
+            if(id == android.R.id.home) {
                 finish();
-            default:
-                return super.onOptionsItemSelected(item);
+            }
+            return super.onOptionsItemSelected(item);
         }
         return true;
     }

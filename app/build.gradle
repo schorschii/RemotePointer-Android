@@ -16,11 +16,6 @@ android {
             minifyEnabled false // enabled for google flavor only, see androidComponents below
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            applicationVariants.all { variant ->
-                variant.outputs.all { output ->
-                    output.outputFileName = 'remotepointer.apk'
-                }
-            }
         }
     }
     flavorDimensions "appstore"
@@ -48,6 +43,12 @@ androidComponents {
         if(variantBuilder.flavorName == 'google') {
             variantBuilder.minifyEnabled = true
             variantBuilder.shrinkResources = true
+        }
+    }
+    // name the release APK 'remotepointer.apk'
+    onVariants(selector().withBuildType('release')) { variant ->
+        variant.outputs.each { output ->
+            output.outputFileName.set('remotepointer.apk')
         }
     }
 }
