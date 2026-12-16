@@ -9,6 +9,8 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Color;
 import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -23,8 +25,13 @@ import android.os.StrictMode;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import android.util.Log;
@@ -38,10 +45,10 @@ import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.RadioGroup;
 
 import androidx.annotation.NonNull;
 
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.zxing.Result;
 
@@ -72,8 +79,17 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
     @SuppressLint("ClickableViewAccessibility")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // edge-to-edge: draw below the status and the (transparent) navigation bar
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            boolean nightMode = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            EdgeToEdge.enable(this,
+                    SystemBarStyle.dark(Color.TRANSPARENT),
+                    nightMode ? SystemBarStyle.dark(Color.TRANSPARENT) : SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+            );
+        }
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_control);
+        initWindowInsets();
         me = this;
         mSettings = getSharedPreferences(ConnectActivity.PREFS_NAME, 0);
 
@@ -135,7 +151,7 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
             }
         });
 
-        CheckBox cb = findViewById(R.id.checkBoxControlKeyboardSendImmediately);
+        CompoundButton cb = findViewById(R.id.checkBoxControlKeyboardSendImmediately);
         cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
@@ -414,6 +430,23 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
         ad.show();
     }
 
+    /** edge-to-edge: keep the controls clear of the system bars; the camera image and the scanner bar background extend below the navigation bar */
+    private void initWindowInsets() {
+        applyBottomInsets(findViewById(R.id.linearLayoutControlDefaults), WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+        applyBottomInsets(findViewById(R.id.linearLayoutControlKeyboard), WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+        applyBottomInsets(findViewById(R.id.linearLayoutControlScannerBar), WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+    }
+    private void applyBottomInsets(View view, final int insetTypes) {
+        final int paddingLeft = view.getPaddingLeft();
+        final int paddingRight = view.getPaddingRight();
+        final int paddingBottom = view.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, windowInsets) -> {
+            Insets insets = windowInsets.getInsets(insetTypes);
+            v.setPadding(paddingLeft + insets.left, v.getPaddingTop(), paddingRight + insets.right, paddingBottom + insets.bottom);
+            return windowInsets;
+        });
+    }
+
     private void showKeyboard() {
         InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         if(imm != null) {
@@ -457,7 +490,7 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
             mScannerView.startCamera();
         }
         if(findViewById(R.id.linearLayoutControlKeyboard).getVisibility() == View.VISIBLE
-                && ((CheckBox) findViewById(R.id.checkBoxControlKeyboardSendImmediately)).isChecked()) {
+                && ((CompoundButton) findViewById(R.id.checkBoxControlKeyboardSendImmediately)).isChecked()) {
             showKeyboard();
         }
     }
@@ -673,13 +706,14 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
                 });
                 mTextScanner = new TextScanner(this, (FrameLayout) findViewById(R.id.frameLayoutTextScanner), overlay);
                 mScanMode = mSettings.getInt(SCAN_MODE_SETTING, SCAN_MODE_CODE) == SCAN_MODE_TEXT ? SCAN_MODE_TEXT : SCAN_MODE_CODE;
-                RadioGroup radioGroup = findViewById(R.id.radioGroupScanMode);
-                radioGroup.check(mScanMode == SCAN_MODE_TEXT ? R.id.radioButtonScanModeText : R.id.radioButtonScanModeCode);
-                radioGroup.setVisibility(View.VISIBLE);
-                radioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+                MaterialButtonToggleGroup toggleGroup = findViewById(R.id.toggleGroupScanMode);
+                toggleGroup.check(mScanMode == SCAN_MODE_TEXT ? R.id.buttonScanModeText : R.id.buttonScanModeCode);
+                toggleGroup.setVisibility(View.VISIBLE);
+                toggleGroup.addOnButtonCheckedListener(new MaterialButtonToggleGroup.OnButtonCheckedListener() {
                     @Override
-                    public void onCheckedChanged(RadioGroup group, int checkedId) {
-                        int mode = checkedId == R.id.radioButtonScanModeText ? SCAN_MODE_TEXT : SCAN_MODE_CODE;
+                    public void onButtonChecked(MaterialButtonToggleGroup group, int checkedId, boolean isChecked) {
+                        if(!isChecked) return;
+                        int mode = checkedId == R.id.buttonScanModeText ? SCAN_MODE_TEXT : SCAN_MODE_CODE;
                         if(mode == mScanMode) return;
                         mScanMode = mode;
                         mSettings.edit().putInt(SCAN_MODE_SETTING, mode).apply();

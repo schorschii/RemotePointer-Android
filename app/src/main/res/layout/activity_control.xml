@@ -4,13 +4,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     android:keepScreenOn="true"
     tools:context=".ControlActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:fitsSystemWindows="true"
+        app:statusBarForeground="@color/colorPrimaryDark">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
@@ -63,11 +64,12 @@
             </FrameLayout>
 
             <LinearLayout
+                android:id="@+id/linearLayoutControlScannerBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|center"
                 android:gravity="center_vertical"
-                android:background="#66ffffff">
+                android:background="@color/colorScannerBar">
 
                 <CheckBox
                     android:id="@+id/checkBoxControlScannerReturn"
@@ -79,25 +81,29 @@
                     android:text="@string/send_return" />
 
                 <!-- scan mode: barcode/QR code or text recognition -->
-                <RadioGroup
-                    android:id="@+id/radioGroupScanMode"
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/toggleGroupScanMode"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="15dp"
-                    android:orientation="horizontal"
-                    android:visibility="gone">
-                    <RadioButton
-                        android:id="@+id/radioButtonScanModeCode"
+                    android:visibility="gone"
+                    app:singleSelection="true"
+                    app:selectionRequired="true">
+                    <Button
+                        android:id="@+id/buttonScanModeCode"
+                        style="@style/ToggleButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="true"
+                        android:minWidth="72dp"
                         android:text="@string/scan_mode_code" />
-                    <RadioButton
-                        android:id="@+id/radioButtonScanModeText"
+                    <Button
+                        android:id="@+id/buttonScanModeText"
+                        style="@style/ToggleButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:minWidth="72dp"
                         android:text="@string/scan_mode_text" />
-                </RadioGroup>
+                </com.google.android.material.button.MaterialButtonToggleGroup>
             </LinearLayout>
         </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
@@ -105,18 +111,21 @@
             android:id="@+id/linearLayoutControlKeyboard"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipToPadding="false"
             android:visibility="gone">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:padding="@dimen/control_button_margin"
                 android:orientation="vertical">
 
-                <CheckBox
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/checkBoxControlKeyboardSendImmediately"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
+                    android:layout_margin="@dimen/control_button_margin"
                     android:checked="true"
                     android:text="@string/send_immediately" />
 
@@ -151,6 +160,7 @@
                     android:id="@+id/editTextControlKeyboardText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/control_button_margin"
                     android:hint="@string/send_text_placeholder"
                     android:importantForAutofill="no"
                     android:inputType="textMultiLine|textFilter"
@@ -160,249 +170,215 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:orientation="horizontal">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
+                        android:layout_width="0dp"
+                        android:layout_height="70dp"
+                        android:layout_weight="1"
+                        android:onClick="sendEscape"
+                        android:text="@string/escape_key" />
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
+                        android:layout_width="0dp"
+                        android:layout_height="70dp"
+                        android:layout_weight="1"
+                        android:onClick="sendUp"
+                        android:contentDescription="@string/up_arrow_key"
+                        app:icon="@drawable/ic_keyboard_arrow_up_dynamic_48dp"
+                        app:iconSize="40dp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonSendText"
+                        style="@style/ControlButton.Primary"
+                        android:layout_width="0dp"
+                        android:layout_height="70dp"
+                        android:layout_weight="1"
+                        android:onClick="sendMessageFromTextBox"
+                        android:text="@string/send"
+                        android:visibility="invisible" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                        <Button
-                            android:layout_width="0dp"
-                            android:layout_height="70dp"
-                            android:layout_weight="1"
-                            android:onClick="sendEscape"
-                            android:textStyle="bold"
-                            android:textColor="@color/colorIcon"
-                            android:text="@string/escape_key" />
-                        <Space
-                            android:layout_width="@dimen/control_button_horizontal_space"
-                            android:layout_height="match_parent" />
-                        <ImageButton
-                            android:layout_width="0dp"
-                            android:layout_height="70dp"
-                            android:layout_weight="1"
-                            android:contentDescription="@string/up_arrow_key"
-                            android:onClick="sendUp"
-                            app:tint="@color/colorIcon"
-                            android:src="@drawable/ic_keyboard_arrow_up_dynamic_48dp" />
-                        <Space
-                            android:layout_width="@dimen/control_button_horizontal_space"
-                            android:layout_height="match_parent" />
-                        <Button
-                            android:id="@+id/buttonSendText"
-                            style="@style/Widget.AppCompat.Button.Colored"
-                            android:layout_width="0dp"
-                            android:layout_height="70dp"
-                            android:layout_weight="1"
-                            android:onClick="sendMessageFromTextBox"
-                            android:text="@string/send"
-                            android:visibility="invisible" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
-
-                        <ImageButton
-                            android:layout_width="0dp"
-                            android:layout_height="70dp"
-                            android:layout_weight="1"
-                            android:contentDescription="@string/left_arrow_key"
-                            android:onClick="sendLeft"
-                            app:tint="@color/colorIcon"
-                            android:src="@drawable/ic_keyboard_arrow_left_dynamic_48dp" />
-                        <Space
-                            android:layout_width="@dimen/control_button_horizontal_space"
-                            android:layout_height="match_parent" />
-                        <ImageButton
-                            android:layout_width="0dp"
-                            android:layout_height="70dp"
-                            android:layout_weight="1"
-                            android:contentDescription="@string/down_arrow_key"
-                            android:onClick="sendDown"
-                            app:tint="@color/colorIcon"
-                            android:src="@drawable/ic_keyboard_arrow_down_dynamic_48dp" />
-                        <Space
-                            android:layout_width="@dimen/control_button_horizontal_space"
-                            android:layout_height="match_parent" />
-                        <ImageButton
-                            android:layout_width="0dp"
-                            android:layout_height="70dp"
-                            android:layout_weight="1"
-                            android:contentDescription="@string/right_arrow_key"
-                            android:onClick="sendRight"
-                            app:tint="@color/colorIcon"
-                            android:src="@drawable/ic_keyboard_arrow_right_dynamic_48dp" />
-                    </LinearLayout>
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
+                        android:layout_width="0dp"
+                        android:layout_height="70dp"
+                        android:layout_weight="1"
+                        android:onClick="sendLeft"
+                        android:contentDescription="@string/left_arrow_key"
+                        app:icon="@drawable/ic_keyboard_arrow_left_dynamic_48dp"
+                        app:iconSize="40dp" />
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
+                        android:layout_width="0dp"
+                        android:layout_height="70dp"
+                        android:layout_weight="1"
+                        android:onClick="sendDown"
+                        android:contentDescription="@string/down_arrow_key"
+                        app:icon="@drawable/ic_keyboard_arrow_down_dynamic_48dp"
+                        app:iconSize="40dp" />
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
+                        android:layout_width="0dp"
+                        android:layout_height="70dp"
+                        android:layout_weight="1"
+                        android:onClick="sendRight"
+                        android:contentDescription="@string/right_arrow_key"
+                        app:icon="@drawable/ic_keyboard_arrow_right_dynamic_48dp"
+                        app:iconSize="40dp" />
                 </LinearLayout>
 
                 <Space
                     android:layout_width="match_parent"
-                    android:layout_height="24dp" />
+                    android:layout_height="16dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                    <ImageButton
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="64dp"
                         android:layout_weight="1"
                         android:onClick="sendMediaPrev"
-                        app:tint="@color/colorIcon"
-                        android:src="@drawable/ic_skip_previous_24dp"
-                        android:contentDescription="@string/previous" />
-
-                    <ImageButton
+                        android:contentDescription="@string/previous"
+                        app:icon="@drawable/ic_skip_previous_24dp" />
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="64dp"
                         android:layout_weight="1"
                         android:onClick="sendMediaPlayPause"
-                        app:tint="@color/colorIcon"
-                        android:src="@drawable/ic_play_pause_24dp"
-                        android:contentDescription="@string/play_pause" />
-
-                    <ImageButton
+                        android:contentDescription="@string/play_pause"
+                        app:icon="@drawable/ic_play_pause_24dp" />
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="64dp"
                         android:layout_weight="1"
                         android:onClick="sendMediaNext"
-                        app:tint="@color/colorIcon"
-                        android:src="@drawable/ic_skip_next_24dp"
-                        android:contentDescription="@string/next" />
-
-                    <ImageButton
+                        android:contentDescription="@string/next"
+                        app:icon="@drawable/ic_skip_next_24dp" />
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="64dp"
                         android:layout_weight="1"
                         android:onClick="sendVolumeDown"
-                        app:tint="@color/colorIcon"
-                        android:src="@drawable/ic_volume_down_24dp"
-                        android:contentDescription="@string/volume_down" />
-
-                    <ImageButton
+                        android:contentDescription="@string/volume_down"
+                        app:icon="@drawable/ic_volume_down_24dp" />
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="64dp"
                         android:layout_weight="1"
                         android:onClick="sendVolumeUp"
-                        app:tint="@color/colorIcon"
-                        android:src="@drawable/ic_volume_up_24dp"
-                        android:contentDescription="@string/volume_up" />
+                        android:contentDescription="@string/volume_up"
+                        app:icon="@drawable/ic_volume_up_24dp" />
                 </LinearLayout>
 
                 <Space
                     android:layout_width="match_parent"
-                    android:layout_height="24dp" />
+                    android:layout_height="16dp" />
 
                 <LinearLayout
-                    style="?android:attr/buttonBarStyle"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF1"
                         android:text="@string/f1" />
-
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF2"
                         android:text="@string/f2" />
-
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF3"
                         android:text="@string/f3" />
-
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF4"
                         android:text="@string/f4" />
-                </LinearLayout>
-
-                <LinearLayout
-                    style="?android:attr/buttonBarStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF5"
                         android:text="@string/f5" />
-
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF6"
                         android:text="@string/f6" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF7"
                         android:text="@string/f7" />
-
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF8"
                         android:text="@string/f8" />
-                </LinearLayout>
-
-                <LinearLayout
-                    style="?android:attr/buttonBarStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF9"
                         android:text="@string/f9" />
-
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF10"
                         android:text="@string/f10" />
-
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF11"
                         android:text="@string/f11" />
-
-                    <Button
-                        style="?android:attr/buttonBarButtonStyle"
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/ControlButton"
                         android:layout_width="0dp"
-                        android:layout_height="70dp"
+                        android:layout_height="56dp"
                         android:layout_weight="1"
                         android:onClick="sendF12"
                         android:text="@string/f12" />
@@ -414,95 +390,87 @@
             android:id="@+id/linearLayoutControlDefaults"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:padding="@dimen/control_button_margin"
             android:orientation="vertical"
             android:visibility="visible">
 
-            <Space
-                android:layout_width="wrap_content"
-                android:layout_height="@dimen/control_button_horizontal_space" />
-
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="0dp"
                 android:layout_weight="1"
                 android:orientation="horizontal">
 
-                <ImageButton
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonPrev"
+                    style="@style/ControlButton"
                     android:layout_width="90dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:contentDescription="@string/page_up"
-                    app:tint="@color/colorIcon"
                     android:onClick="sendPrev"
-                    android:src="@drawable/ic_navigate_before_dynamic_48dp"
+                    android:contentDescription="@string/page_up"
+                    app:icon="@drawable/ic_navigate_before_dynamic_48dp"
+                    app:iconSize="48dp"
                     tools:ignore="NestedWeights" />
-                <Space
-                    android:layout_width="@dimen/control_button_horizontal_space"
-                    android:layout_height="match_parent" />
-                <ImageButton
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonSpotlight"
+                    style="@style/ControlButton"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
-                    android:layout_weight="35"
+                    android:layout_weight="10"
                     android:contentDescription="@string/show_pointer"
-                    app:tint="@color/colorIcon"
-                    android:src="@drawable/ic_filter_center_focus_dynamic_24dp" />
-                <Space
-                    android:layout_width="@dimen/control_button_horizontal_space"
-                    android:layout_height="match_parent" />
-                <ImageButton
+                    app:icon="@drawable/ic_filter_center_focus_dynamic_24dp"
+                    app:iconSize="48dp" />
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonNext"
+                    style="@style/ControlButton"
                     android:layout_width="90dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="10"
-                    android:contentDescription="@string/page_down"
-                    app:tint="@color/colorIcon"
+                    android:layout_weight="1"
                     android:onClick="sendNext"
-                    android:src="@drawable/ic_navigate_next_dynamic_48dp" />
+                    android:contentDescription="@string/page_down"
+                    app:icon="@drawable/ic_navigate_next_dynamic_48dp"
+                    app:iconSize="48dp" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="10"
+                android:layout_height="0dp"
+                android:layout_weight="4"
                 android:orientation="horizontal">
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonTouchpad"
-                    style="@style/Widget.AppCompat.Button"
-                    android:textStyle="bold"
-                    android:textColor="@color/colorIcon"
+                    style="@style/ControlButton"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:text="@string/touchpad" />
+                    app:cornerRadius="24dp"
+                    android:text="@string/touchpad"
+                    tools:ignore="NestedWeights" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1">
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
 
-                <ImageButton
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonMouseLeft"
-                    android:layout_width="90dp"
+                    style="@style/ControlButton"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:contentDescription="@string/mouse_click_left"
-                    app:tint="@color/colorIcon"
-                    android:src="@drawable/ic_mouse_dynamic_24dp"
+                    app:icon="@drawable/ic_mouse_dynamic_24dp"
                     tools:ignore="NestedWeights" />
-                <Space
-                    android:layout_width="@dimen/control_button_horizontal_space"
-                    android:layout_height="match_parent" />
-                <ImageButton
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonMouseRight"
-                    android:layout_width="90dp"
+                    style="@style/ControlButton"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:contentDescription="@string/mouse_click_right"
-                    app:tint="@color/colorIcon"
-                    android:src="@drawable/ic_mouse_dynamic_24dp" />
+                    app:icon="@drawable/ic_mouse_dynamic_24dp" />
             </LinearLayout>
 
             <!--

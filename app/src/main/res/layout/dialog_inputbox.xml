@@ -19,12 +19,12 @@
         android:id="@+id/buttonOK"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        style="@style/Widget.AppCompat.Button.Colored"
+        style="@style/Button"
         android:text="@string/ok" />
 
     <Button
         android:id="@+id/buttonBuyCode"
-        style="@style/Widget.AppCompat.Button.Borderless.Colored"
+        style="@style/TextButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/buy_a_code"

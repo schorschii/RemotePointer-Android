@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
+    app:statusBarBackground="@color/colorPrimaryDark"
     tools:context=".HelpActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -27,7 +28,7 @@
         tools:showIn="@layout/activity_conn"
         android:id="@+id/helpMainView">
 
-        <ScrollView
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
@@ -35,23 +36,10 @@
                 android:layout_marginLeft="16dp"
                 android:layout_marginRight="16dp"
                 android:layout_marginBottom="0dp"
-                android:layout_marginTop="0dp"
+                android:layout_marginTop="16dp"
                 android:orientation="vertical"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="100dp"
-                    android:src="@drawable/logo"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginStart="16dp"
-                    android:contentDescription="Georg Sieber Logo"
-                    tools:ignore="HardcodedText" />
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="24dp" />
 
                 <TextView
                     android:id="@+id/textViewVersion"
@@ -86,7 +74,7 @@
                         android:layout_row="0" />
 
                     <Button
-                        style="@style/Widget.AppCompat.Button.Borderless.Colored"
+                        style="@style/TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:onClick="onClickWebLink"
@@ -107,7 +95,7 @@
                         android:layout_row="1" />
 
                     <Button
-                        style="@style/Widget.AppCompat.Button.Borderless.Colored"
+                        style="@style/TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:onClick="onClickEmailLink"
@@ -173,7 +161,7 @@
 
                     <Button
                         android:id="@+id/buttonBuyKeyboard"
-                        style="@style/Widget.AppCompat.Button.Colored"
+                        style="@style/ThemeOverlay.Material3.Button.TonalButton"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
                         android:layout_row="0"
@@ -233,7 +221,7 @@
 
                     <Button
                         android:id="@+id/buttonBuyScanner"
-                        style="@style/Widget.AppCompat.Button.Colored"
+                        style="ThemeOverlay.Material3.Button.TonalButton"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
                         android:layout_row="0"
@@ -270,7 +258,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1" />
                     <Button
-                        style="@style/Widget.AppCompat.Button.Borderless.Colored"
+                        style="@style/TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:onClick="onClickDownloadLink"
@@ -292,7 +280,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/open_source_text" />
                 <Button
-                    style="@style/Widget.AppCompat.Button.Borderless.Colored"
+                    style="@style/TextButton"
                     android:layout_gravity="center"
                     android:text="@string/repo_url"
                     android:layout_width="wrap_content"
@@ -314,7 +302,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/third_party_components_text" />
                 <Button
-                    style="@style/Widget.AppCompat.Button.Borderless.Colored"
+                    style="@style/TextButton"
                     android:layout_gravity="center"
                     android:text="@string/apache_license"
                     android:layout_width="wrap_content"
@@ -328,7 +316,7 @@
 
             </LinearLayout>
 
-        </ScrollView>
+        </androidx.core.widget.NestedScrollView>
 
     </LinearLayout>
 

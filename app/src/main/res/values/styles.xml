@@ -1,7 +1,7 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.DayNight.DarkActionBar">
+    <style name="AppTheme" parent="Theme.Material3.DayNight">
         <!-- Customize your theme here. -->
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
@@ -9,9 +9,116 @@
         <item name="android:textColorLink">@color/colorTextLink</item>
         <item name="android:colorBackground">@color/colorBackground</item>
 
+        <!-- Toolbar & status bar in primary color (as before Material 3) -->
+        <item name="appBarLayoutStyle">@style/Widget.MaterialComponents.AppBarLayout.Primary</item>
+        <item name="android:statusBarColor">@color/colorPrimaryDark</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+
+        <!-- Default buttons in app colors -->
+        <item name="materialButtonStyle">@style/Button</item>
+
+        <!-- Switches, checkboxes & radio buttons in accent color (as before Material 3) -->
+        <item name="materialSwitchStyle">@style/Switch</item>
+        <item name="checkboxStyle">@style/CheckBox</item>
+        <item name="radioButtonStyle">@style/RadioButton</item>
+
+        <!-- Alert dialog buttons in accent color (readable in dark mode) -->
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.App.AlertDialog.Framework</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.App.AlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.App.MaterialAlertDialog</item>
+
         <!-- No Action Bar -->
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+    </style>
+
+    <!-- Alert dialogs: buttons in accent color -->
+    <!-- (framework android.app.AlertDialog; light/dark parent chosen in values-night/styles.xml) -->
+    <style name="Base.ThemeOverlay.App.AlertDialog.Framework" parent="ThemeOverlay.MaterialComponents.Light.Dialog.Alert.Framework" />
+    <style name="ThemeOverlay.App.AlertDialog.Framework" parent="Base.ThemeOverlay.App.AlertDialog.Framework">
+        <item name="colorPrimary">@color/colorAccent</item>
+        <item name="android:colorAccent">@color/colorAccent</item>
+    </style>
+    <style name="ThemeOverlay.App.AlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="colorPrimary">@color/colorAccent</item>
+    </style>
+    <style name="ThemeOverlay.App.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/colorAccent</item>
+    </style>
+
+    <!-- Text buttons in accent color (as before Material 3) -->
+    <style name="TextButton" parent="Widget.Material3.Button.TextButton">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.App.TextButton</item>
+    </style>
+    <style name="ThemeOverlay.App.TextButton" parent="ThemeOverlay.Material3.Button.TextButton">
+        <item name="colorOnContainer">@color/colorAccent</item>
+    </style>
+
+    <!-- Remote control buttons (rounded tonal buttons, icon or text centered) -->
+    <style name="ControlButton" parent="Widget.Material3.Button.TonalButton">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.App.ControlButton</item>
+        <item name="android:layout_margin">@dimen/control_button_margin</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="cornerRadius">@dimen/control_button_corner_radius</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">32dp</item>
+    </style>
+    <style name="ThemeOverlay.App.ControlButton" parent="ThemeOverlay.Material3.Button.TonalButton">
+        <item name="colorContainer">@color/colorControlButton</item>
+        <item name="colorOnContainer">@color/colorIcon</item>
+    </style>
+    <!-- emphasized variant, e.g. for the send button -->
+    <style name="ControlButton.Primary">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.App.ControlButton.Primary</item>
+    </style>
+    <style name="ThemeOverlay.App.ControlButton.Primary" parent="ThemeOverlay.Material3.Button.TonalButton">
+        <item name="colorContainer">@color/colorPrimary</item>
+        <item name="colorOnContainer">#ffffff</item>
+    </style>
+
+    <!-- Selection controls in accent color -->
+    <style name="Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.App.SelectionControl</item>
+    </style>
+    <style name="CheckBox" parent="Widget.Material3.CompoundButton.CheckBox">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.App.SelectionControl</item>
+    </style>
+    <style name="RadioButton" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.App.SelectionControl</item>
+    </style>
+    <style name="ThemeOverlay.App.SelectionControl" parent="">
+        <item name="colorPrimary">@color/colorAccent</item>
+        <item name="colorOnPrimary">@color/colorOnAccent</item>
+        <item name="colorPrimaryContainer">@color/colorAccent</item>
+        <item name="colorOnPrimaryContainer">@color/colorOnAccent</item>
+    </style>
+
+    <!-- Outlined toggle buttons (e.g. scan mode Code/Text) in app colors -->
+    <style name="ToggleButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.App.ToggleButton</item>
+    </style>
+    <style name="ThemeOverlay.App.ToggleButton" parent="ThemeOverlay.Material3.Button.TextButton">
+        <item name="colorOnContainer">@color/colorIcon</item>
+        <item name="colorOutline">@color/colorIcon</item>
+        <item name="colorSecondaryContainer">@color/colorControlButton</item>
+        <item name="colorOnSecondaryContainer">@color/colorIcon</item>
+    </style>
+
+    <!-- Filled button (default for <Button>) in accent color -->
+    <style name="Button" parent="Widget.Material3.Button">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.App.Button</item>
+    </style>
+    <style name="ThemeOverlay.App.Button" parent="ThemeOverlay.Material3.Button">
+        <item name="colorContainer">@color/colorAccent</item>
+        <item name="colorOnContainer">@color/colorOnAccent</item>
     </style>
 
 </resources>

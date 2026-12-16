@@ -6,6 +6,9 @@
     <color name="colorPrimaryDark">#102027</color>
     <color name="colorAccent">#37474f</color>
     <color name="colorIcon">#37474f</color>
+    <color name="colorOnAccent">#ffffff</color>
     <color name="colorTextLink">@color/colorAccent</color>
     <color name="colorBackground">#fafafa</color>
+    <color name="colorControlButton">#e3e8eb</color>
+    <color name="colorScannerBar">#ccfafafa</color>
 </resources>

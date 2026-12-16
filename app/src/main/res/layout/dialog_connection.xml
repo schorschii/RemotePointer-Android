@@ -97,14 +97,14 @@
 
             <Button
                 android:id="@+id/buttonConnectionOK"
-                style="@style/Widget.AppCompat.Button.Colored"
+                style="@style/Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/ok" />
 
             <Button
                 android:id="@+id/buttonConnectionCancel"
-                style="@style/Widget.AppCompat.Button"
+                style="@style/TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/cancel" />
