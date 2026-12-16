@@ -604,6 +604,12 @@ public class ControlActivity extends AppCompatActivity implements ZXingScannerVi
     public void sendMediaNext(View v) {
         if(mTcpClient != null) mTcpClient.sendMessage("PLAYNEXT");
     }
+    public void sendVolumeDown(View v) {
+        if(mTcpClient != null) mTcpClient.sendMessage("VOLUMEDOWN");
+    }
+    public void sendVolumeUp(View v) {
+        if(mTcpClient != null) mTcpClient.sendMessage("VOLUMEUP");
+    }
     public void sendF1(View v) {
         if(mTcpClient != null) mTcpClient.sendMessage("F1");
     }

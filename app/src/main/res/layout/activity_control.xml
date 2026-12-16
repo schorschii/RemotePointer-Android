@@ -270,6 +270,24 @@
                         app:tint="@color/colorIcon"
                         android:src="@drawable/ic_skip_next_24dp"
                         android:contentDescription="@string/next" />
+
+                    <ImageButton
+                        android:layout_width="0dp"
+                        android:layout_height="70dp"
+                        android:layout_weight="1"
+                        android:onClick="sendVolumeDown"
+                        app:tint="@color/colorIcon"
+                        android:src="@drawable/ic_volume_down_24dp"
+                        android:contentDescription="@string/volume_down" />
+
+                    <ImageButton
+                        android:layout_width="0dp"
+                        android:layout_height="70dp"
+                        android:layout_weight="1"
+                        android:onClick="sendVolumeUp"
+                        app:tint="@color/colorIcon"
+                        android:src="@drawable/ic_volume_up_24dp"
+                        android:contentDescription="@string/volume_up" />
                 </LinearLayout>
 
                 <Space

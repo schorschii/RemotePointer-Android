@@ -93,4 +93,6 @@
     <string name="previous">Vorheriges</string>
     <string name="play_pause">Start/Pause</string>
     <string name="next">Nächstes</string>
+    <string name="volume_down">Leiser</string>
+    <string name="volume_up">Lauter</string>
 </resources>

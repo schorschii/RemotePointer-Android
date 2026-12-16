@@ -102,4 +102,6 @@
     <string name="previous">Previous</string>
     <string name="play_pause">Play/Pause</string>
     <string name="next">Next</string>
+    <string name="volume_down">Volume down</string>
+    <string name="volume_up">Volume up</string>
 </resources>
